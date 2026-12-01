@@ -160,6 +160,7 @@ import { ownsInferredMaintainer } from './lib/entity_analytics/maintainers/owns_
 import { actsOnBehalfOfMaintainer } from './lib/entity_analytics/maintainers/acts_on_behalf_of';
 import { aiAgentContextMaintainer } from './lib/entity_analytics/maintainers/ai_agent_context';
 import { aiAgentActivityMaintainer } from './lib/entity_analytics/maintainers/ai_agent_activity';
+import { aiAgentInstallEmailMaintainer } from './lib/entity_analytics/maintainers/ai_agent_install_email';
 import { registerProtectionUpdatesNoteRoutes } from './endpoint/routes/protection_updates_note';
 import {
   allRiskScoreIndexPattern,
@@ -450,6 +451,7 @@ export class Plugin implements ISecuritySolutionPlugin {
     plugins.entityStore?.registerEntityMaintainer(actsOnBehalfOfMaintainer);
     plugins.entityStore?.registerEntityMaintainer(aiAgentContextMaintainer);
     plugins.entityStore?.registerEntityMaintainer(aiAgentActivityMaintainer);
+    plugins.entityStore?.registerEntityMaintainer(aiAgentInstallEmailMaintainer);
 
     registerPrivilegeMonitoringTask({
       getStartServices: core.getStartServices,

@@ -79,6 +79,14 @@ const cursorAuditGate = {
 };
 const cursorGate = { or: [cursorTelemetryGate, cursorAuditGate] };
 
+/**
+ * An own Defend event that carries the account email. Route R of the bake-off: it makes the row of
+ * one tool and one account, the ID telemetry makes, and an event without the email makes the install.
+ */
+const defendAccountGate = {
+  and: [hostAgentGate, isNotEmptyCondition('process.ai_agent.email')],
+};
+
 export const aiAgentEntityDefinition: ManagedEntityDefinitionWithoutId & {
   managedBy: EntityDefinitionManagedBy;
 } = {
@@ -92,7 +100,14 @@ export const aiAgentEntityDefinition: ManagedEntityDefinitionWithoutId & {
     euidRanking: {
       branches: [
         {
-          // Matches every document that made an ID before the telemetry branch existed.
+          // Takes the Defend documents that carry the email first. The ID reads <email>@<tool>.
+          when: defendAccountGate,
+          ranking: [
+            [{ field: 'process.ai_agent.email' }, { sep: '@' }, { field: 'process.ai_agent.name' }],
+          ],
+        },
+        {
+          // Every other Defend document makes the install, as before.
           when: hostAgentGate,
           ranking: [
             [
@@ -133,17 +148,38 @@ export const aiAgentEntityDefinition: ManagedEntityDefinitionWithoutId & {
       {
         condition: { always: {} },
         fields: {
-          // Equals the host EUID because the documents filter requires host.id, which ranks first for host.
-          'entity.relationships.depends_on.entity.id': {
-            composition: { prefix: 'host:', fields: ['host.id'], sep: '' },
-          },
           'entity.relationships.acts_on_behalf_of.user.email': { source: 'process.ai_agent.email' },
         },
       },
       {
+        // An account row isn't on one machine, so only an install depends on a host.
+        condition: { and: [hostAgentGate, { not: isNotEmptyCondition('process.ai_agent.email') }] },
+        fields: {
+          'entity.relationships.depends_on.entity.id': {
+            composition: { prefix: 'host:', fields: ['host.id'], sep: '' },
+          },
+        },
+      },
+      {
         // The namespace says which kind of row it is: an install (local) or the row of a tool and an account.
-        condition: hostAgentGate,
+        condition: { and: [hostAgentGate, { not: isNotEmptyCondition('process.ai_agent.email') }] },
         fields: { 'entity.namespace': 'local' },
+      },
+      {
+        condition: {
+          and: [defendAccountGate, { field: 'process.ai_agent.name', eq: 'claude_code' }],
+        },
+        fields: {
+          'entity.namespace': 'claude_code',
+          'user.email': { source: 'process.ai_agent.email' },
+        },
+      },
+      {
+        condition: { and: [defendAccountGate, { field: 'process.ai_agent.name', eq: 'cursor' }] },
+        fields: {
+          'entity.namespace': 'cursor',
+          'user.email': { source: 'process.ai_agent.email' },
+        },
       },
       {
         condition: claudeCodeTelemetryGate,
@@ -196,6 +232,21 @@ export const aiAgentEntityDefinition: ManagedEntityDefinitionWithoutId & {
         fields: {
           'entity.name': {
             composition: { fields: ['process.ai_agent.name', 'user.name'], sep: '@' },
+          },
+        },
+      },
+      {
+        // The row of one tool and one account is named for the tool and the email, whatever machine
+        // the Defend event that made it came from.
+        condition: {
+          or: [
+            { field: 'entity.namespace', eq: 'claude_code' },
+            { field: 'entity.namespace', eq: 'cursor' },
+          ],
+        },
+        fields: {
+          'entity.name': {
+            composition: { fields: ['process.ai_agent.name', 'user.email'], sep: '@' },
           },
         },
       },
