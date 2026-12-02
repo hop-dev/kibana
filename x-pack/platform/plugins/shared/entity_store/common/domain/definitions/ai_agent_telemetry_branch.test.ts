@@ -97,4 +97,38 @@ describe('ai_agent Cursor branch', () => {
       })
     ).toBe(undefined);
   });
+
+  describe('Defend events that carry the account email', () => {
+    const defendEvent = (aiAgent: Record<string, unknown>, user = 'ec2-user') => ({
+      host: { id: 'host-1' },
+      user: { name: user },
+      process: { ai_agent: { name: 'claude_code', ...aiAgent } },
+    });
+
+    it('gives an own event and a child event the same account ID, whatever OS user a child runs as', () => {
+      const email = 'a@example.com';
+      const own = getEuidFromObject(definition, defendEvent({ is_descendant: false, email }));
+      const child = getEuidFromObject(
+        definition,
+        defendEvent({ is_descendant: true, email }, 'root')
+      );
+      expect(own).toBe('ai_agent:a@example.com@claude_code');
+      expect(child).toBe(own);
+    });
+
+    it('gives that ID to the telemetry row of the same account', () => {
+      expect(
+        getEuidFromObject(definition, defendEvent({ is_descendant: true, email: 'a@example.com' }))
+      ).toBe(getEuidFromObject(definition, telemetryEvent()));
+    });
+
+    it('keeps the install ID for an own event with no email, and drops a child with no email', () => {
+      expect(getEuidFromObject(definition, defendEvent({ is_descendant: false }))).toBe(
+        'ai_agent:claude_code@host-1@ec2-user'
+      );
+      expect(
+        getEuidFromObject(definition, defendEvent({ is_descendant: true }, 'root'))
+      ).toBeUndefined();
+    });
+  });
 });

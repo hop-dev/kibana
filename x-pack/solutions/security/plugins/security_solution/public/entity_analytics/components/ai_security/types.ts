@@ -47,6 +47,8 @@ export interface AgentRow extends AgentIdentity {
   readonly linkedAgents?: readonly AgentRow[];
   /** True for the row of one tool and one account, like Mark's Claude. It has no host and no OS user. */
   readonly isAccountRow?: boolean;
+  /** Machines the row's own events came from, collected by the entity store. Only an account row has them. */
+  readonly machines?: ReadonlyArray<{ readonly hostId: string; readonly hostName?: string }>;
 }
 
 /** `entity.attributes.ai_agent_activity`: the agent's sessions over the last 30 days. */

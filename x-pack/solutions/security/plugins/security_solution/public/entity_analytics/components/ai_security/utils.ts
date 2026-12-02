@@ -80,9 +80,10 @@ export const getMachines = (row: {
   readonly hostId: string;
   readonly hostName?: string;
   readonly linkedAgents?: ReadonlyArray<{ hostId: string; hostName?: string }>;
+  readonly machines?: ReadonlyArray<{ hostId: string; hostName?: string }>;
 }): Array<{ hostId: string; hostName?: string }> => {
   const byId = new Map<string, { hostId: string; hostName?: string }>();
-  for (const member of [row, ...(row.linkedAgents ?? [])]) {
+  for (const member of [row, ...(row.machines ?? []), ...(row.linkedAgents ?? [])]) {
     if (member.hostId && !byId.has(member.hostId)) {
       byId.set(member.hostId, { hostId: member.hostId, hostName: member.hostName });
     }

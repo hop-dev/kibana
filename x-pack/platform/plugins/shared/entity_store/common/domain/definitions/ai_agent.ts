@@ -13,7 +13,7 @@ import {
   getEntityFieldsDescriptions,
   isNotEmptyCondition,
 } from './common_fields';
-import { managedValue, newestValue } from './field_retention_operations';
+import { collectValues, managedValue, newestValue } from './field_retention_operations';
 import type { AiAgentContext } from './ai_agent_context';
 import { AI_AGENT_CONTEXT_FIELD_TYPES, getAiAgentContextFieldPath } from './ai_agent_context';
 import type { AiAgentActivity } from './ai_agent_activity';
@@ -80,11 +80,16 @@ const cursorAuditGate = {
 const cursorGate = { or: [cursorTelemetryGate, cursorAuditGate] };
 
 /**
- * An own Defend event that carries the account email. Route R of the bake-off: it makes the row of
- * one tool and one account, the ID telemetry makes, and an event without the email makes the install.
+ * A Defend event that carries the account email, the agent's own or a child process's. It makes the
+ * row of one tool and one account, the ID telemetry makes. The ID has no OS user in it, so a child
+ * that runs as another user (`sudo`) can't make a false install, and the gate needs no host or user.
+ * A Defend event without the email makes the install, as before, and only an own event does.
  */
 const defendAccountGate = {
-  and: [hostAgentGate, isNotEmptyCondition('process.ai_agent.email')],
+  and: [
+    isNotEmptyCondition('process.ai_agent.name'),
+    isNotEmptyCondition('process.ai_agent.email'),
+  ],
 };
 
 export const aiAgentEntityDefinition: ManagedEntityDefinitionWithoutId & {
@@ -96,7 +101,9 @@ export const aiAgentEntityDefinition: ManagedEntityDefinitionWithoutId & {
   description:
     'A local install of an AI agent product for one OS user on one host. Identified by process.ai_agent.name, host.id and user.name.',
   identityField: {
-    documentsFilter: { or: [hostAgentGate, claudeCodeTelemetryGate, cursorGate] },
+    documentsFilter: {
+      or: [defendAccountGate, hostAgentGate, claudeCodeTelemetryGate, cursorGate],
+    },
     euidRanking: {
       branches: [
         {
@@ -182,6 +189,15 @@ export const aiAgentEntityDefinition: ManagedEntityDefinitionWithoutId & {
         },
       },
       {
+        // Where the agent runs. An OS user and an executable are the agent's own, so a child
+        // (which can run as root, or be `aws`) doesn't add to them.
+        condition: { and: [hostAgentGate, defendAccountGate] },
+        fields: {
+          'process.ai_agent.os_user': { source: 'user.name' },
+          'process.ai_agent.executable': { source: 'process.executable' },
+        },
+      },
+      {
         condition: claudeCodeTelemetryGate,
         fields: {
           'entity.namespace': 'claude_code',
@@ -261,6 +277,16 @@ export const aiAgentEntityDefinition: ManagedEntityDefinitionWithoutId & {
       newestValue({ source: 'user.id' }),
       newestValue({ source: 'user.email' }),
       newestValue({ source: 'process.executable' }),
+      collectValues({ source: 'host.id', destination: 'process.ai_agent.host_ids' }),
+      collectValues({ source: 'host.name', destination: 'process.ai_agent.host_names' }),
+      collectValues({
+        source: 'process.ai_agent.os_user',
+        destination: 'process.ai_agent.os_users',
+      }),
+      collectValues({
+        source: 'process.ai_agent.executable',
+        destination: 'process.ai_agent.executables',
+      }),
       newestValue({ source: 'process.ai_agent.api_key_auth', mapping: { type: 'boolean' } }),
       ...getCommonFieldDescriptions('entity'),
       ...getEntityFieldsDescriptions(),

@@ -158,3 +158,19 @@ describe('ENTITY_ROW_COLUMNS', () => {
     expect(ENTITY_ROW_COLUMNS).toEqual(expect.arrayContaining(Object.keys(activityColumns)));
   });
 });
+
+describe('toAgentRow machines of an account row', () => {
+  it('lists the machines the entity store collected, by host name', () => {
+    const row = toAgentRow({
+      'entity.id': 'ai_agent:a@example.org@claude_code',
+      'process.ai_agent.name': 'claude_code',
+      'process.ai_agent.host_names': ['ci-build-01', 'dev-01', 'jump-01'],
+      'process.ai_agent.host_ids': ['h1', 'h2', 'h3'],
+    });
+    expect(row?.machines?.map((machine) => machine.hostName)).toEqual([
+      'ci-build-01',
+      'dev-01',
+      'jump-01',
+    ]);
+  });
+});

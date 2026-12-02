@@ -53,6 +53,8 @@ export const ENTITY_ROW_COLUMNS = [
   'entity.relationships.owns_inferred.ids',
   'process.ai_agent.name',
   'process.executable',
+  'process.ai_agent.host_ids',
+  'process.ai_agent.host_names',
   'host.id',
   'host.name',
   'user.name',

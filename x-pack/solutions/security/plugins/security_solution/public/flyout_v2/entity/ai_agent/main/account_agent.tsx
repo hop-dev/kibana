@@ -172,7 +172,13 @@ export const AccountAgent: FC<{ entityId: string; entityName?: string; scopeId: 
           <EuiTitle size="xs">
             <h3>{i18n.ACCOUNT_INSTALLS_TITLE}</h3>
           </EuiTitle>
-          {installs.length === 0 ? (
+          {installs.length === 0 && row.machines?.length ? (
+            <EuiText size="s" data-test-subj="aiAccountMachines">
+              {`${i18n.ACCOUNT_MACHINES(row.machines.length)} ${row.machines
+                .map((machine) => machine.hostName ?? machine.hostId)
+                .join(', ')}`}
+            </EuiText>
+          ) : installs.length === 0 ? (
             <EuiText size="s">{i18n.ACCOUNT_NO_INSTALLS}</EuiText>
           ) : (
             <EuiBasicTable<AgentRow>

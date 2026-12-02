@@ -105,12 +105,20 @@ export const toAgentRow = (row: EsqlRecord): AgentRow | undefined => {
   const isAccountRow = isAccountRowId(entityId);
   if (!agentName || (!isAccountRow && (!hostId || !userName))) return undefined;
   const executable = firstString(row['process.executable']);
+  const hostNames = toStringArray(row['process.ai_agent.host_names']);
+  const hostIds = toStringArray(row['process.ai_agent.host_ids']);
+  // Names and IDs are collected as separate sets, so they can't be paired. The name is the key.
+  const machines = (hostNames.length ? hostNames : hostIds).map((name) => ({
+    hostId: name,
+    hostName: name,
+  }));
   return {
     entityId,
     agentName,
     hostId: hostId ?? '',
     userName: userName ?? '',
     isAccountRow: isAccountRow || undefined,
+    machines: machines.length ? machines : undefined,
     resolvedTo: toStringArray(row['entity.relationships.resolution.resolved_to'])[0],
     groupRiskLevel: toRiskLevel(row['entity.relationships.resolution.risk.calculated_level']),
     groupRiskScore: toNumber(row['entity.relationships.resolution.risk.calculated_score_norm']),

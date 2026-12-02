@@ -174,6 +174,11 @@ export const ACCOUNT_NO_INSTALLS = i18n.translate(
   'xpack.securitySolution.flyout.entityDetails.aiAgent.account.noInstalls',
   { defaultMessage: 'No install is linked to this account. Only its telemetry reports it.' }
 );
+export const ACCOUNT_MACHINES = (count: number) =>
+  i18n.translate('xpack.securitySolution.flyout.entityDetails.aiAgent.account.machines', {
+    defaultMessage: 'The agent runs on {count, plural, one {# machine} other {# machines}}:',
+    values: { count },
+  });
 export const ACCOUNT_SESSIONS_TITLE = i18n.translate(
   'xpack.securitySolution.flyout.entityDetails.aiAgent.account.sessionsTitle',
   { defaultMessage: 'Sessions on every machine' }

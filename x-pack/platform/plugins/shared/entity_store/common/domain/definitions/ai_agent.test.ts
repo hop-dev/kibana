@@ -86,7 +86,7 @@ describe('ai_agent entity definition', () => {
     expect(getEuidFromObject(definition, doc)).toBeUndefined();
   });
 
-  it('filters descendants out in ES|QL, keeping events without the flag', () => {
+  it('admits a descendant only when it carries the account email, in ES|QL', () => {
     expect(getEuidEsqlDocumentsContainsIdFilter(definition)).toMatchSnapshot();
   });
 
