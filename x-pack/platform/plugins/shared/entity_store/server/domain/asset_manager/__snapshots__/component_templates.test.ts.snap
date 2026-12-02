@@ -369,7 +369,19 @@ Object {
         "process.ai_agent.api_key_auth": Object {
           "type": "boolean",
         },
+        "process.ai_agent.executables": Object {
+          "type": "keyword",
+        },
+        "process.ai_agent.host_ids": Object {
+          "type": "keyword",
+        },
+        "process.ai_agent.host_names": Object {
+          "type": "keyword",
+        },
         "process.ai_agent.name": Object {
+          "type": "keyword",
+        },
+        "process.ai_agent.os_users": Object {
           "type": "keyword",
         },
         "process.executable": Object {
@@ -760,7 +772,13 @@ Object {
         "process.ai_agent.api_key_auth": Object {
           "type": "boolean",
         },
+        "process.ai_agent.executable": Object {
+          "type": "keyword",
+        },
         "process.ai_agent.name": Object {
+          "type": "keyword",
+        },
+        "process.ai_agent.os_user": Object {
           "type": "keyword",
         },
         "process.executable": Object {

@@ -1,8 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[
-  `getLatestIndexMappingProperties please bump 'LATEST_INDEX_MAPPINGS_VERSION' when the latest index mappings change 1`
-] = `
+exports[`getLatestIndexMappingProperties please bump 'LATEST_INDEX_MAPPINGS_VERSION' when the latest index mappings change 1`] = `
 Object {
   "properties": Object {
     "@timestamp": Object {
@@ -578,7 +576,19 @@ Object {
     "process.ai_agent.api_key_auth": Object {
       "type": "boolean",
     },
+    "process.ai_agent.executables": Object {
+      "type": "keyword",
+    },
+    "process.ai_agent.host_ids": Object {
+      "type": "keyword",
+    },
+    "process.ai_agent.host_names": Object {
+      "type": "keyword",
+    },
     "process.ai_agent.name": Object {
+      "type": "keyword",
+    },
+    "process.ai_agent.os_users": Object {
       "type": "keyword",
     },
     "process.executable": Object {
