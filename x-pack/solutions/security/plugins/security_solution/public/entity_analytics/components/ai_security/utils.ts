@@ -83,7 +83,9 @@ export const getMachines = (row: {
   readonly machines?: ReadonlyArray<{ hostId: string; hostName?: string }>;
 }): Array<{ hostId: string; hostName?: string }> => {
   const byId = new Map<string, { hostId: string; hostName?: string }>();
-  for (const member of [row, ...(row.machines ?? []), ...(row.linkedAgents ?? [])]) {
+  // An account row's own host is only its newest event's, so the collected machines replace it.
+  const own = row.machines?.length ? row.machines : [row];
+  for (const member of [...own, ...(row.linkedAgents ?? [])]) {
     if (member.hostId && !byId.has(member.hostId)) {
       byId.set(member.hostId, { hostId: member.hostId, hostName: member.hostName });
     }
